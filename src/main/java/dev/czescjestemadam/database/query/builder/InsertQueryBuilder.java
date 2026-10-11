@@ -44,11 +44,11 @@ public class InsertQueryBuilder {
 				values.size(),
 				columns.size()
 			));
-		} else if (!this.valuesList.isEmpty() && this.valuesList.getFirst().size() != values.size()) {
+		} else if (!this.valuesList.isEmpty() && this.valuesList.get(0).size() != values.size()) {
 			throw new IllegalArgumentException(String.format(
 				"Size of supplied values (%d) does not match size of other values (%d)",
 				values.size(),
-				this.valuesList.getFirst().size()
+				this.valuesList.get(0).size()
 			));
 		}
 

@@ -31,6 +31,10 @@ java {
     withSourcesJar()
 }
 
+tasks.withType<JavaCompile> {
+    options.release = 17
+}
+
 publishing {
     publications {
         create<MavenPublication>("maven") {

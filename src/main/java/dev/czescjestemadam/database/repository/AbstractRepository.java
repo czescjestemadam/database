@@ -61,7 +61,7 @@ public abstract class AbstractRepository<T extends Model<T>> implements Reposito
 				.select()
 		);
 
-		return models.isEmpty() ? null : models.getFirst();
+		return models.isEmpty() ? null : models.get(0);
 	}
 
 	@NotNull
@@ -261,7 +261,7 @@ public abstract class AbstractRepository<T extends Model<T>> implements Reposito
 				.select()
 		);
 
-		return models.isEmpty() ? null : models.getFirst();
+		return models.isEmpty() ? null : models.get(0);
 	}
 
 	private List<T> select(Connection connection, SelectQuery selectQuery) throws SQLException {

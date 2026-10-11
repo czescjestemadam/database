@@ -39,7 +39,7 @@ class DialectTest {
 			}
 		);
 
-		final Query<?> query = builder.build().getFirst();
+		final Query<?> query = builder.build().get(0);
 		final String sql = ((AbstractPreparedQuery<?>)query).getSql();
 
 		assertEquals(
@@ -61,7 +61,7 @@ class DialectTest {
 			}
 		);
 
-		final Query<?> query = builder.build().getFirst();
+		final Query<?> query = builder.build().get(0);
 		final String sql = ((AbstractPreparedQuery<?>)query).getSql();
 
 		assertEquals(

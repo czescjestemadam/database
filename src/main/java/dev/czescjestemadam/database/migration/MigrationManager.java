@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -36,7 +37,7 @@ public class MigrationManager {
 
 	public void runMigrations(boolean fresh) {
 		if (fresh) {
-			for (final DatabaseMigration migration : migrations.reversed()) {
+			for (final DatabaseMigration migration : reversedMigrations()) {
 
 				final MigrationModel migrationModel = repository.findMigration(migration);
 				if (migrationModel != null) {
@@ -93,7 +94,7 @@ public class MigrationManager {
 			.toList();
 
 		LOGGER.info("Rolling back migration batch {} from {}", latestMigration.batchId, latestMigration.createdAt);
-		for (final DatabaseMigration batchMigration : migrations.reversed()) {
+		for (final DatabaseMigration batchMigration : reversedMigrations()) {
 			if (batchMigrationNames.contains(batchMigration.getName())) {
 				runMigration(batchMigration, MigrationAction.DOWN);
 			}
@@ -129,5 +130,11 @@ public class MigrationManager {
 		       ", connectionManager=" + connectionManager +
 		       ", repository=" + repository +
 		       '}';
+	}
+
+	private List<DatabaseMigration> reversedMigrations() {
+		final List<DatabaseMigration> reversed = new ArrayList<>(migrations);
+		Collections.reverse(reversed);
+		return reversed;
 	}
 }
