@@ -118,6 +118,14 @@ public class TableBuilder {
 		return column(ColumnType.LONGTEXT, name);
 	}
 
+	public ColumnBuilder binary(int size, String name) {
+		return column(ColumnType.BINARY, size, name);
+	}
+
+	public ColumnBuilder varBinary(int size, String name) {
+		return column(ColumnType.VARBINARY, size, name);
+	}
+
 	public ColumnBuilder tinyBlob(int size, String name) {
 		return column(ColumnType.TINYBLOB, size, name);
 	}
@@ -132,6 +140,14 @@ public class TableBuilder {
 
 	public ColumnBuilder blob(String name) {
 		return column(ColumnType.BLOB, name);
+	}
+
+	public ColumnBuilder mediumBlob(int size, String name) {
+		return column(ColumnType.MEDIUMBLOB, size, name);
+	}
+
+	public ColumnBuilder mediumBlob(String name) {
+		return column(ColumnType.MEDIUMBLOB, name);
 	}
 
 	public ColumnBuilder longBlob(int size, String name) {
@@ -166,6 +182,10 @@ public class TableBuilder {
 	}
 
 	// other
+
+	public ColumnBuilder json(String name) {
+		return column(ColumnType.JSON, name);
+	}
 
 	public ColumnBuilder column(ColumnType type, String name) {
 		return column(type, -1, name);

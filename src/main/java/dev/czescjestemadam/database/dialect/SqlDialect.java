@@ -24,6 +24,18 @@ public enum SqlDialect {
 		return idColumnType;
 	}
 
+	public String typeName(ColumnType type) {
+		if (this == SQLITE) {
+			return switch (type) {
+				case BINARY, VARBINARY, MEDIUMBLOB -> "BLOB";
+				case JSON -> "TEXT";
+				default -> type.name();
+			};
+		}
+
+		return type.name();
+	}
+
 	public static SqlDialect detect(String jdbcUrl) {
 		for (final SqlDialect dialect : values()) {
 			if (jdbcUrl.startsWith("jdbc:" + dialect.name().toLowerCase())) {

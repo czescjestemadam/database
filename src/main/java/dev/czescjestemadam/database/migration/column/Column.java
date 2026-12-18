@@ -85,7 +85,7 @@ public class Column {
 
 		sql.append(name)
 			.append(' ')
-			.append(type);
+			.append(dialect.typeName(type));
 
 		if (size > 0) {
 			sql.append('(').append(size).append(')');

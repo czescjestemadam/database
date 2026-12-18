@@ -39,10 +39,17 @@ public enum ColumnType {
 	/// Max size: 4294967295 chars
 	LONGTEXT(String.class),
 
+	/// Fixed length, size required
+	BINARY(byte[].class),
+	/// Max size: 65535 bytes, size required
+	VARBINARY(byte[].class),
+
 	/// Max size: 255 bytes
 	TINYBLOB(byte[].class),
 	/// Max size: 65535 bytes
 	BLOB(byte[].class),
+	/// Max size: 16777215 bytes
+	MEDIUMBLOB(byte[].class),
 	/// Max size: 4294967295 bytes
 	LONGBLOB(byte[].class),
 
@@ -55,6 +62,10 @@ public enum ColumnType {
 	/// Format: hh:mm:ss
 	TIME(Time.class),
 	YEAR(Year.class),
+
+
+	// other
+	JSON(String.class),
 
 	;
 
