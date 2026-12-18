@@ -67,6 +67,46 @@ class DialectTest {
 	}
 
 	@Test
+	void unsizedVarcharMysql() {
+		final MigrationBuilder builder = new MigrationBuilder(SqlDialect.MYSQL);
+		builder.createTableIfNotExists(
+			"test", tableBuilder -> {
+				tableBuilder.string("name");
+				tableBuilder.string(32, "short");
+			}
+		);
+
+		final Query<?> query = builder.build().get(0);
+		final String sql = ((AbstractPreparedQuery<?>)query).getSql();
+
+		assertEquals(
+			"CREATE TABLE IF NOT EXISTS test (name VARCHAR(255) NOT NULL, " +
+			"short VARCHAR(32) NOT NULL);",
+			sql
+		);
+	}
+
+	@Test
+	void unsizedVarcharSqlite() {
+		final MigrationBuilder builder = new MigrationBuilder(SqlDialect.SQLITE);
+		builder.createTableIfNotExists(
+			"test", tableBuilder -> {
+				tableBuilder.string("name");
+				tableBuilder.string(32, "short");
+			}
+		);
+
+		final Query<?> query = builder.build().get(0);
+		final String sql = ((AbstractPreparedQuery<?>)query).getSql();
+
+		assertEquals(
+			"CREATE TABLE IF NOT EXISTS test (name VARCHAR NOT NULL, " +
+			"short VARCHAR(32) NOT NULL);",
+			sql
+		);
+	}
+
+	@Test
 	void unsignedSqlite() {
 		final MigrationBuilder builder = new MigrationBuilder(SqlDialect.SQLITE);
 		builder.createTableIfNotExists(

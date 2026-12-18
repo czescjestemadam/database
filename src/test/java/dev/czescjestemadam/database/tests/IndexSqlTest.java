@@ -66,7 +66,7 @@ class IndexSqlTest {
 
 		assertEquals(
 			List.of(
-				"CREATE TABLE IF NOT EXISTS balances (account_id BIGINT NOT NULL, currency VARCHAR NOT NULL, " +
+				"CREATE TABLE IF NOT EXISTS balances (account_id BIGINT NOT NULL, currency VARCHAR(255) NOT NULL, " +
 				"UNIQUE INDEX balances_account_id_currency_unique (account_id, currency), " +
 				"INDEX balances_currency_index (currency));"
 			),

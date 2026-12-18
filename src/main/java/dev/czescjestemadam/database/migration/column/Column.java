@@ -3,6 +3,9 @@ package dev.czescjestemadam.database.migration.column;
 import dev.czescjestemadam.database.dialect.SqlDialect;
 
 public class Column {
+	// MySQL requires a VARCHAR length
+	private static final int DEFAULT_MYSQL_VARCHAR_SIZE = 255;
+
 	private final ColumnType type;
 	private final int size;
 	private final String name;
@@ -87,8 +90,12 @@ public class Column {
 			.append(' ')
 			.append(dialect.typeName(type));
 
-		if (size > 0) {
-			sql.append('(').append(size).append(')');
+		final int effectiveSize = size <= 0 && dialect == SqlDialect.MYSQL && type == ColumnType.VARCHAR
+			? DEFAULT_MYSQL_VARCHAR_SIZE
+			: size;
+
+		if (effectiveSize > 0) {
+			sql.append('(').append(effectiveSize).append(')');
 		}
 
 		if (unsigned && dialect == SqlDialect.MYSQL) {
