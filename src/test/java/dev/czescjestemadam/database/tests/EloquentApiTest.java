@@ -2,6 +2,7 @@ package dev.czescjestemadam.database.tests;
 
 import dev.czescjestemadam.database.DatabaseConnectionManager;
 import dev.czescjestemadam.database.HikariConfigBuilder;
+import dev.czescjestemadam.database.exceptions.DatabaseException;
 import dev.czescjestemadam.database.migration.MigrationAction;
 import dev.czescjestemadam.database.migration.MigrationManager;
 import dev.czescjestemadam.database.tests.migrations.ExampleMigration;
@@ -165,5 +166,54 @@ class EloquentApiTest {
 
 		assertEquals("filled", model.str);
 		assertEquals("filled_unique", model.strUnique);
+	}
+
+	@Test
+	@Order(11)
+	void updateBackToThePreviousValueIsWritten() {
+		final Example model = repository.insert(new Example(null, "before", null, "dflt", "update_back_unique"));
+
+		model.str = "after";
+		repository.update(model);
+		model.str = "before";
+		repository.update(model);
+
+		assertEquals("before", repository.findOrFail(model.getId()).str);
+	}
+
+	@Test
+	@Order(12)
+	void updateLeavesTheModelClean() {
+		final Example model = repository.insert(new Example(null, "dirty", null, "dflt", "update_clean_unique"));
+
+		model.str = "clean";
+		assertTrue(model.isDirty());
+		repository.update(model);
+
+		assertFalse(model.isDirty());
+		assertEquals("clean", model.getOriginal().str);
+	}
+
+	@Test
+	@Order(13)
+	void updateWithoutChangesDoesNothing() {
+		final Example model = repository.insert(new Example(null, "same", null, "dflt", "update_same_unique"));
+
+		assertDoesNotThrow(() -> repository.update(model));
+
+		assertEquals("same", repository.findOrFail(model.getId()).str);
+	}
+
+	@Test
+	@Order(14)
+	void failedUpdateKeepsTheModelDirty() {
+		repository.insert(new Example(null, "taken", null, "dflt", "update_taken_unique"));
+		final Example model = repository.insert(new Example(null, "failing", null, "dflt", "update_failing_unique"));
+
+		model.strUnique = "update_taken_unique";
+		assertThrows(DatabaseException.class, () -> repository.update(model));
+
+		assertTrue(model.isDirty());
+		assertEquals("update_failing_unique", model.getOriginal().strUnique);
 	}
 }

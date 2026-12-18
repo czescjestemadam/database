@@ -92,14 +92,18 @@ public abstract class AbstractRepository<T extends Model<T>> implements Reposito
 
 	@Override
 	public void update(T model) {
-		manager.connected(connection -> {
-			final Map<String, Object> dirtyValues = model.getDirtyValues();
+		final Map<String, Object> dirtyValues = model.getDirtyValues();
+		if (dirtyValues.isEmpty()) {
+			return;
+		}
 
+		manager.connected(connection -> {
 			query()
 				.whereEquals("id", model.getId())
 				.update(new ArrayList<>(dirtyValues.entrySet()))
 				.execute(connection);
 		});
+		model.copyToOriginal();
 	}
 
 	@Override
