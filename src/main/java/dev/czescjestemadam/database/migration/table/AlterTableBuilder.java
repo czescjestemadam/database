@@ -3,9 +3,12 @@ package dev.czescjestemadam.database.migration.table;
 import dev.czescjestemadam.database.dialect.SqlDialect;
 import dev.czescjestemadam.database.migration.column.ColumnBuilder;
 import dev.czescjestemadam.database.migration.column.ColumnType;
+import dev.czescjestemadam.database.migration.index.Index;
+import dev.czescjestemadam.database.migration.index.IndexBuilder;
 import dev.czescjestemadam.database.query.impl.SimpleQuery;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class AlterTableBuilder {
@@ -62,6 +65,25 @@ public class AlterTableBuilder {
 		return this;
 	}
 
+	public IndexBuilder index(String... columns) {
+		return addIndex(false, columns);
+	}
+
+	public IndexBuilder unique(String... columns) {
+		return addIndex(true, columns);
+	}
+
+	public AlterTableBuilder dropIndex(String name) {
+		actions.add(new DropIndexAction(name));
+		return this;
+	}
+
+	private IndexBuilder addIndex(boolean unique, String... columns) {
+		final IndexBuilder builder = new IndexBuilder(table, Arrays.asList(columns), unique);
+		actions.add(new AddIndexAction(builder));
+		return builder;
+	}
+
 	public AlterTableBuilder rename(String newName) {
 		actions.add(new RenameTableAction(newName));
 		return this;
@@ -75,7 +97,7 @@ public class AlterTableBuilder {
 
 
 	private sealed interface AlterAction
-		permits AddColumnAction, DropColumnAction, RenameColumnAction, RenameTableAction {
+		permits AddColumnAction, DropColumnAction, RenameColumnAction, RenameTableAction, AddIndexAction, DropIndexAction {
 		SimpleQuery toQuery(String table, SqlDialect dialect);
 	}
 
@@ -106,6 +128,20 @@ public class AlterTableBuilder {
 		@Override
 		public SimpleQuery toQuery(String table, SqlDialect dialect) {
 			return new SimpleQuery("ALTER TABLE " + table + " RENAME TO " + newName + ';', List.of());
+		}
+	}
+
+	private record AddIndexAction(IndexBuilder index) implements AlterAction {
+		@Override
+		public SimpleQuery toQuery(String table, SqlDialect dialect) {
+			return new SimpleQuery(index.build().toCreateSql(dialect, false), List.of());
+		}
+	}
+
+	private record DropIndexAction(String name) implements AlterAction {
+		@Override
+		public SimpleQuery toQuery(String table, SqlDialect dialect) {
+			return new SimpleQuery(Index.toDropSql(dialect, table, name), List.of());
 		}
 	}
 }

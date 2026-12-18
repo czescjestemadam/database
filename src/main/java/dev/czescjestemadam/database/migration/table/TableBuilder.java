@@ -3,9 +3,11 @@ package dev.czescjestemadam.database.migration.table;
 import dev.czescjestemadam.database.dialect.SqlDialect;
 import dev.czescjestemadam.database.migration.column.ColumnBuilder;
 import dev.czescjestemadam.database.migration.column.ColumnType;
+import dev.czescjestemadam.database.migration.index.IndexBuilder;
 import dev.czescjestemadam.database.query.TableQueryAction;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class TableBuilder {
@@ -13,6 +15,7 @@ public class TableBuilder {
 	private final TableQueryAction action;
 	private final SqlDialect sqlDialect;
 	private final List<ColumnBuilder> columnBuilders = new ArrayList<>();
+	private final List<IndexBuilder> indexBuilders = new ArrayList<>();
 	private boolean ifNotExists;
 
 	public TableBuilder(String name, TableQueryAction action, SqlDialect sqlDialect) {
@@ -174,6 +177,22 @@ public class TableBuilder {
 		return builder;
 	}
 
+	// indexes
+
+	public IndexBuilder index(String... columns) {
+		return addIndex(false, columns);
+	}
+
+	public IndexBuilder unique(String... columns) {
+		return addIndex(true, columns);
+	}
+
+	private IndexBuilder addIndex(boolean unique, String... columns) {
+		final IndexBuilder builder = new IndexBuilder(name, Arrays.asList(columns), unique);
+		indexBuilders.add(builder);
+		return builder;
+	}
+
 	public TableBuilder ifNotExists() {
 		return ifNotExists(true);
 	}
@@ -190,6 +209,9 @@ public class TableBuilder {
 			action,
 			columnBuilders.stream()
 				.map(ColumnBuilder::build)
+				.toList(),
+			indexBuilders.stream()
+				.map(IndexBuilder::build)
 				.toList(),
 			ifNotExists
 		);

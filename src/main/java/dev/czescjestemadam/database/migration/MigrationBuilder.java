@@ -1,6 +1,7 @@
 package dev.czescjestemadam.database.migration;
 
 import dev.czescjestemadam.database.dialect.SqlDialect;
+import dev.czescjestemadam.database.migration.index.Index;
 import dev.czescjestemadam.database.migration.table.AlterTableBuilder;
 import dev.czescjestemadam.database.migration.table.Table;
 import dev.czescjestemadam.database.migration.table.TableBuilder;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class MigrationBuilder {
 	private final List<TableBuilder> tableBuilders = new ArrayList<>();
@@ -69,7 +71,14 @@ public class MigrationBuilder {
 		}
 
 		for (final TableBuilder tableBuilder : tableBuilders) {
-			queries.add(new SimpleQuery(buildCreateSql(tableBuilder.build()), List.of()));
+			final Table table = tableBuilder.build();
+			queries.add(new SimpleQuery(buildCreateSql(table), List.of()));
+
+			if (sqlDialect != SqlDialect.MYSQL) {
+				for (final Index index : table.getIndexes()) {
+					queries.add(new SimpleQuery(index.toCreateSql(sqlDialect, table.isIfNotExists()), List.of()));
+				}
+			}
 		}
 
 		for (final AlterTableBuilder alterTable : alterTables) {
@@ -88,9 +97,16 @@ public class MigrationBuilder {
 	}
 
 	private String buildCreateSql(Table table) {
-		final String columns = table.getColumns()
-			.stream()
-			.map(column -> column.toSql(sqlDialect))
+		final Stream<String> indexes = sqlDialect == SqlDialect.MYSQL
+			? table.getIndexes().stream().map(Index::toInlineSql)
+			: Stream.empty();
+
+		final String columns = Stream.concat(
+				table.getColumns()
+					.stream()
+					.map(column -> column.toSql(sqlDialect)),
+				indexes
+			)
 			.collect(Collectors.joining(", "));
 
 		final StringBuilder sql = new StringBuilder("CREATE TABLE ");
