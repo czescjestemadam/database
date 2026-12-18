@@ -122,13 +122,14 @@ class TimestampedRepositoryTest {
 
 	@Test
 	@Order(140)
-	void secondUpdateUpdatesUpdatedAt() {
+	void secondUpdateUpdatesUpdatedAt() throws InterruptedException {
 		final TimestampedModelExample model = new TimestampedModelExample(null, "test", null, null);
 		repository.insert(model);
 		repository.update(model);
 		final Timestamp firstUpdatedAt = model.updatedAt;
 
-		Thread.yield();
+		// updatedAt has millisecond precision, both updates can land in the same millisecond
+		Thread.sleep(5);
 		model.name = "updated again";
 		repository.update(model);
 
